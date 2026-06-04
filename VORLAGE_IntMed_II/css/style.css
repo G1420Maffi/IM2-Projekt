@@ -1,11 +1,519 @@
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
 
 body {
-    background-color: pink;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #000;
+  color: #f4f7f1;
 }
 
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  color: #f4f7f1;
+  font-size: clamp(1.45rem, 2vw, 2rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+h3 {
+  color: #e2eadf;
+  font-size: 0.98rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+p {
+  color: rgba(244, 247, 241, 0.78);
+  font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+  line-height: 1.35;
+}
+
+.anwendung {
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #2f7b43;
+}
+
+.ansicht {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 8vh, 110px) 24px clamp(28px, 9vh, 120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(56px, 12vh, 130px);
+  text-align: center;
+}
+
+.versteckt {
+  display: none;
+}
+
+.kopfbereich,
+.formularbereich,
+.ergebnisbereich {
+  width: min(540px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.kopfbereich {
+  gap: 24px;
+}
+
+.formularbereich,
+.ergebnisbereich {
+  gap: 28px;
+}
+
+.symbol-plakette {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  background: #f7faf4;
+  color: #2f7b43;
+  font-weight: 800;
+}
+
+.start-trend-plakette,
+.spieler-lottie,
+.symbol-frage,
+.symbol-pokal {
+  width: 76px;
+  height: 76px;
+}
+
+.start-trend-plakette::before,
+.start-trend-plakette::after,
+.spieler-lottie::before,
+.spieler-lottie::after,
+.symbol-frage::after,
+.symbol-pokal::before,
+.symbol-pokal::after {
+  content: none;
+}
+
+.start-trend-plakette svg,
+.spieler-lottie svg,
+.symbol-pokal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.symbol-trend::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 26px;
+  width: 21px;
+  height: 21px;
+  border-top: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+  border-radius: 1px;
+}
+
+.symbol-trend::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: 15px;
+  width: 24px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.symbol-frage::before {
+  content: "?";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #007a3d;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  transform-origin: 50% 50%;
+  animation: frageNeigung 2.4s ease-in-out infinite;
+}
+
+.symbol-pokal {
+  overflow: hidden;
+  background: #fef9c2;
+  color: #c48b18;
+}
+
+@keyframes frageNeigung {
+  0% {
+    transform: translateY(1px) rotate(-9deg) scale(0.92);
+  }
+
+  50% {
+    transform: translateY(1px) rotate(9deg) scale(1.04);
+  }
+
+  100% {
+    transform: translateY(1px) rotate(-9deg) scale(0.92);
+  }
+}
+
+.einrichtungsbereich {
+  width: min(260px, 76vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(32px, 7vh, 64px);
+}
+
+.start-knopf,
+.text-knopf {
+  background: #2f7b43;
+  color: rgba(244, 247, 241, 0.55);
+  box-shadow: 0 7px 0 rgba(22, 72, 37, 0.5);
+  transform: translateY(-7px);
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.start-knopf:hover,
+.start-knopf:focus-visible,
+.text-knopf:hover,
+.text-knopf:focus-visible {
+  transform: translateY(0);
+  background: #2f7b43;
+  box-shadow: 0 0 0 rgba(22, 72, 37, 0);
+  color: #f4f7f1;
+}
+
+.start-knopf:active,
+.text-knopf:active {
+  transform: translateY(1px);
+}
+
+.start-knopf:disabled,
+.text-knopf:disabled {
+  cursor: not-allowed;
+}
+
+.start-knopf:disabled:hover,
+.text-knopf:disabled:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 7px 0 rgba(22, 72, 37, 0.5);
+  color: rgba(244, 247, 241, 0.55);
+}
+
+.start-knopf {
+  width: min(260px, 76vw);
+  min-height: 248px;
+  border-radius: 8px;
+  font-size: clamp(2.8rem, 5.2vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.start-knopf.spieler-knopf {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
+.start-knopf.gefuellt .spieler-platz-symbol {
+  font-size: 2.15rem;
+  font-weight: 800;
+}
+
+.text-knopf {
+  width: min(540px, calc(100vw - 48px));
+  min-height: 46px;
+  border-radius: 0 0 11px 11px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.text-knopf:disabled {
+  opacity: 0.35;
+}
+
+.einrichtungsbereich .text-knopf,
+#spielStartenKnopf {
+  width: min(260px, 76vw);
+}
+
+#startAnsicht #spielStartenKnopf.versteckt {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.spieler-platz-name {
+  width: 100%;
+  overflow-wrap: anywhere;
+  color: rgba(244, 247, 241, 0.55);
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.spieler-platz-symbol {
+  margin: auto 0;
+  color: #f4f7f1;
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.fragekasten,
+.echter-wert-kasten,
+.rangliste,
+.schieberegler-wert,
+.schaetz-schieberegler {
+  width: min(540px, calc(100vw - 48px));
+}
+
+.fragekasten,
+.echter-wert-kasten {
+  border-radius: 11px;
+  background: rgba(74, 151, 82, 0.75);
+}
+
+.fragekasten {
+  padding: 24px 22px;
+  color: #f4f7f1;
+  text-align: left;
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.45;
+}
+
+.schieberegler-wert {
+  display: grid;
+  place-items: center;
+  color: #f4f7f1;
+}
+
+.schieberegler-wert strong {
+  font-size: clamp(2.5rem, 4.4vw, 3.8rem);
+  line-height: 0.95;
+}
+
+.schieberegler-wert span {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.schaetz-schieberegler {
+  height: 42px;
+  border: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+.schaetz-schieberegler::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244, 247, 241, 0.72);
+}
+
+.schaetz-schieberegler::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #f4f7f1;
+  box-shadow: 0 3px 0 rgba(22, 72, 37, 0.45);
+}
+
+.schaetz-schieberegler::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244, 247, 241, 0.72);
+}
+
+.schaetz-schieberegler::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f7f1;
+  box-shadow: 0 3px 0 rgba(22, 72, 37, 0.45);
+}
+
+.echter-wert-kasten {
+  padding: 8px 20px 7px;
+  display: grid;
+  place-items: center;
+}
+
+.echter-wert-kasten strong {
+  color: #f4f7f1;
+  font-size: clamp(2.8rem, 4.6vw, 4rem);
+  line-height: 0.95;
+}
+
+.echter-wert-kasten span {
+  color: #f4f7f1;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rangliste {
+  display: grid;
+  gap: 12px;
+}
+
+.ranglisten-eintrag {
+  min-height: 68px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: rgba(244, 247, 241, 0.18);
+  color: #f4f7f1;
+  text-align: left;
+}
+
+.ranglisten-eintrag:first-child {
+  background: #f7cf42;
+  color: #15170e;
+}
+
+.rang-nummer {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #d8a51c;
+  font-weight: 800;
+}
+
+.rang-hauptteil strong,
+.rang-abweichung strong {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+.rang-hauptteil span,
+.rang-abweichung span {
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+.rang-abweichung {
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .ansicht {
+    gap: 46px;
+    padding: 28px 18px;
+  }
+
+  .start-knopf {
+    min-height: 190px;
+  }
+}
+
+@media (max-height: 720px) {
+  .ansicht {
+    gap: 24px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+
+  .kopfbereich,
+  .formularbereich,
+  .ergebnisbereich {
+    gap: 16px;
+  }
+
+  .symbol-plakette {
+    width: 46px;
+    height: 46px;
+  }
+
+  .start-trend-plakette,
+  .spieler-lottie,
+  .symbol-frage,
+  .symbol-pokal {
+    width: 76px;
+    height: 76px;
+  }
+
+  .start-knopf {
+    min-height: 168px;
+  }
+
+  .fragekasten {
+    padding: 16px 18px;
+  }
+
+  .ranglisten-eintrag {
+    min-height: 56px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}

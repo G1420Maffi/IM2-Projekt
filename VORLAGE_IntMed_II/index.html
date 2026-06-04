@@ -1,25 +1,81 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cocktail API</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passantenfrequenz-Schätzspiel</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-    <header>
-        <h1>Vorlage für interaktive Medien II</h1>
+  <main class="anwendung">
+    <section id="startAnsicht" class="ansicht">
+      <div class="kopfbereich">
+        <div id="startSymbol" class="symbol-plakette symbol-trend" aria-hidden="true"></div>
+        <h1>Passantenfrequenz-Schätzspiel</h1>
+        <p>St. Gallen Vadianstrasse</p>
+      </div>
 
-    </header>
-    <main>
-        <h2>Main Content</h2>
-        <p>This is the main content of the page.</p>
+      <div class="einrichtungsbereich">
+        <button id="spielerOeffnenKnopf" class="start-knopf" type="button">START</button>
+        <button id="spielStartenKnopf" class="text-knopf versteckt" type="button" disabled>Spiel starten</button>
+      </div>
+    </section>
 
-    </main>
-    <footer>
-        <p>This is the footer of the page.</p>
+    <section id="schaetzAnsicht" class="ansicht versteckt">
+      <div class="formularbereich">
+        <div id="frageSymbol" class="symbol-plakette symbol-frage" aria-hidden="true"></div>
+        <h2 id="aktuellerSpielerName">Spieler 1 ist dran</h2>
+        <p id="spielerFortschritt">Spieler 1 von 1</p>
 
-    </footer>
-    <script src="js/script.js" type="module"></script>
+        <div class="fragekasten">
+          Wie viele Passanten sind heute zwischen 12:00 und 13:00 Uhr durch die Vadianstrasse in St. Gallen gelaufen?
+        </div>
+
+        <div class="schieberegler-wert">
+          <strong id="schaetzWert">250</strong>
+          <span>Passanten</span>
+        </div>
+        <input
+          id="schaetzEingabe"
+          class="schaetz-schieberegler"
+          type="range"
+          min="0"
+          max="500"
+          value="250"
+          aria-label="Passanten-Schätzung"
+        />
+        <button id="schaetzungSpeichernKnopf" class="text-knopf" type="button">Schätzung abgeben</button>
+      </div>
+    </section>
+
+    <section id="ladeAnsicht" class="ansicht versteckt" aria-live="polite">
+      <div class="formularbereich">
+        <div class="symbol-plakette symbol-trend" aria-hidden="true"></div>
+        <h2>API-Daten werden geladen</h2>
+        <p>Die aktuelle Passantenfrequenz wird abgefragt.</p>
+      </div>
+    </section>
+
+    <section id="ergebnisAnsicht" class="ansicht versteckt">
+      <div class="ergebnisbereich">
+        <div id="ergebnisSymbol" class="symbol-plakette symbol-pokal" aria-hidden="true"></div>
+        <h2>Ergebnis</h2>
+
+        <div class="echter-wert-kasten">
+          <strong id="echterWert">0</strong>
+          <span>Passanten</span>
+        </div>
+
+        <h3>Rangliste</h3>
+        <div id="rangliste" class="rangliste"></div>
+
+        <button id="zuruecksetzenKnopf" class="text-knopf" type="button">Nochmal spielen</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/lottie.min.js"></script>
+  <script src="js/script.js"></script>
 </body>
 </html>
