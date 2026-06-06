@@ -23,7 +23,8 @@ const knoepfe = {
   spielerOeffnen: document.getElementById("spielerOeffnenKnopf"),
   spielStarten: document.getElementById("spielStartenKnopf"),
   schaetzungSpeichern: document.getElementById("schaetzungSpeichernKnopf"),
-  zuruecksetzen: document.getElementById("zuruecksetzenKnopf")
+  zuruecksetzen: document.getElementById("zuruecksetzenKnopf"),
+  zurueckPfeil: document.getElementById("zurueckPfeilKnopf")
 };
 
 const symbole = {
@@ -44,17 +45,60 @@ const ergebnisElemente = {
   rangliste: document.getElementById("rangliste")
 };
 
+const timerElemente = {
+  stundenTimerWert: document.getElementById("stundenTimerWert")
+};
+
 let spieler = [];
 let aktuellerSpielerIndex = 0;
 let spielerEinrichtungGestartet = false;
 let startAnimation = null;
 let startAnimationsPfad = "";
 let pokalAnimation = null;
+let aktiveAnsicht = ansichten.start;
+let ansichtsVerlauf = [];
+let ergebnisAnfrageNummer = 0;
 
-function zeigeNur(aktiveAnsicht) {
+function aktualisiereZurueckPfeil() {
+  knoepfe.zurueckPfeil.disabled =
+    ansichtsVerlauf.length === 0 && !spielerEinrichtungGestartet && spieler.length === 0;
+}
+
+function zeigeNur(neueAnsicht, verlaufSpeichern = true) {
+  if (neueAnsicht !== aktiveAnsicht && verlaufSpeichern && aktiveAnsicht !== ansichten.laden) {
+    ansichtsVerlauf.push(aktiveAnsicht);
+  }
+
   Object.values(ansichten).forEach((ansicht) => {
-    ansicht.classList.toggle("versteckt", ansicht !== aktiveAnsicht);
+    ansicht.classList.toggle("versteckt", ansicht !== neueAnsicht);
   });
+
+  aktiveAnsicht = neueAnsicht;
+  aktualisiereZurueckPfeil();
+}
+
+function springeEineAnsichtZurueck() {
+  if (aktiveAnsicht === ansichten.start && spieler.length > 0) {
+    spieler.pop();
+    aktualisiereSpielerKnopf();
+    return;
+  }
+
+  if (aktiveAnsicht === ansichten.start && spielerEinrichtungGestartet) {
+    spielerEinrichtungGestartet = false;
+    aktualisiereSpielerKnopf();
+    return;
+  }
+
+  const vorherigeAnsicht = ansichtsVerlauf.pop();
+
+  if (!vorherigeAnsicht) return;
+
+  if (aktiveAnsicht === ansichten.laden) {
+    ergebnisAnfrageNummer++;
+  }
+
+  zeigeNur(vorherigeAnsicht, false);
 }
 
 function ladeLottie(container, pfad) {
@@ -95,6 +139,29 @@ function aktualisierePokalSymbol() {
   pokalAnimation = ladeLottie(symbole.ergebnis, LOTTIE_PFADE.pokal);
 }
 
+function formatiereZweistellig(zahl) {
+  return String(zahl).padStart(2, "0");
+}
+
+function berechneMillisekundenBisZurVollenStunde() {
+  const jetzt = new Date();
+  const naechsteVolleStunde = new Date(jetzt);
+
+  naechsteVolleStunde.setHours(jetzt.getHours() + 1, 0, 0, 0);
+
+  return Math.max(0, naechsteVolleStunde - jetzt);
+}
+
+function aktualisiereStundenTimer() {
+  const restMillisekunden = berechneMillisekundenBisZurVollenStunde();
+  const restSekunden = Math.ceil(restMillisekunden / 1000);
+  const minuten = Math.floor(restSekunden / 60);
+  const sekunden = restSekunden % 60;
+
+  timerElemente.stundenTimerWert.textContent =
+    formatiereZweistellig(minuten) + ":" + formatiereZweistellig(sekunden);
+}
+
 function aktualisiereSpielerKnopf() {
   const naechsteSpielerNummer = Math.min(spieler.length + 1, MAXIMALE_SPIELER);
   const maximaleSpielerErreicht = spieler.length >= MAXIMALE_SPIELER;
@@ -123,6 +190,7 @@ function aktualisiereSpielerKnopf() {
 
   knoepfe.spielStarten.disabled = spieler.length === 0;
   knoepfe.spielStarten.classList.toggle("versteckt", !spielerEinrichtungGestartet);
+  aktualisiereZurueckPfeil();
 }
 
 function spielerHinzufuegen() {
@@ -193,6 +261,8 @@ function holeNeuestenGueltigenEchtenWert(datensaetze) {
 }
 
 async function ergebnisAufdecken() {
+  const anfrageNummer = ++ergebnisAnfrageNummer;
+
   zeigeNur(ansichten.laden);
 
   try {
@@ -202,9 +272,13 @@ async function ergebnisAufdecken() {
     const daten = await antwort.json();
     const echterWert = holeNeuestenGueltigenEchtenWert(daten.results ?? []);
 
+    if (anfrageNummer !== ergebnisAnfrageNummer || aktiveAnsicht !== ansichten.laden) return;
+
     starteErgebnisEnthuellung(echterWert ?? ERSATZ_ECHTER_WERT);
   } catch (fehler) {
     console.warn(fehler);
+    if (anfrageNummer !== ergebnisAnfrageNummer || aktiveAnsicht !== ansichten.laden) return;
+
     starteErgebnisEnthuellung(ERSATZ_ECHTER_WERT);
   }
 }
@@ -343,10 +417,12 @@ function spielZuruecksetzen() {
   spieler = [];
   aktuellerSpielerIndex = 0;
   spielerEinrichtungGestartet = false;
+  ansichtsVerlauf = [];
+  ergebnisAnfrageNummer++;
   schaetzElemente.eingabe.value = 250;
   schaetzElemente.wert.textContent = 250;
   aktualisiereSpielerKnopf();
-  zeigeNur(ansichten.start);
+  zeigeNur(ansichten.start, false);
 }
 
 knoepfe.spielerOeffnen.addEventListener("click", () => {
@@ -362,6 +438,7 @@ knoepfe.spielerOeffnen.addEventListener("click", () => {
 knoepfe.spielStarten.addEventListener("click", spielStarten);
 knoepfe.schaetzungSpeichern.addEventListener("click", schaetzungSpeichern);
 knoepfe.zuruecksetzen.addEventListener("click", spielZuruecksetzen);
+knoepfe.zurueckPfeil.addEventListener("click", springeEineAnsichtZurueck);
 
 schaetzElemente.eingabe.addEventListener("input", () => {
   schaetzElemente.wert.textContent = schaetzElemente.eingabe.value;
@@ -373,3 +450,6 @@ schaetzElemente.eingabe.addEventListener("keydown", (ereignis) => {
 
 aktualisierePokalSymbol();
 aktualisiereSpielerKnopf();
+aktualisiereZurueckPfeil();
+aktualisiereStundenTimer();
+setInterval(aktualisiereStundenTimer, 1000);

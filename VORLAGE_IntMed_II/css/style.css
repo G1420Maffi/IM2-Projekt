@@ -80,6 +80,79 @@ p {
   display: none;
 }
 
+.zurueck-pfeil {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 10;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2f7b43;
+  color: #f4f7f1;
+  box-shadow: 0 5px 0 rgba(22, 72, 37, 0.5);
+  transform: translateY(-5px);
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+}
+
+.zurueck-pfeil::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-left: 4px solid currentColor;
+  border-bottom: 4px solid currentColor;
+  transform: translateX(3px) rotate(45deg);
+}
+
+.zurueck-pfeil:hover,
+.zurueck-pfeil:focus-visible {
+  transform: translateY(0);
+  box-shadow: 0 0 0 rgba(22, 72, 37, 0);
+}
+
+.zurueck-pfeil:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
+.zurueck-pfeil:disabled:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 0 rgba(22, 72, 37, 0.5);
+}
+
+.stunden-timer {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 10;
+  min-width: 138px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  background: rgba(47, 123, 67, 0.78);
+  color: #fff;
+  text-align: right;
+}
+
+.stunden-timer span {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.stunden-timer strong {
+  color: #fff;
+  font-size: 1.08rem;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
 .kopfbereich,
 .formularbereich,
 .ergebnisbereich {
@@ -522,6 +595,35 @@ p {
 }
 
 @media (max-width: 760px) {
+  .zurueck-pfeil {
+    top: 10px;
+    left: 10px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .zurueck-pfeil::before {
+    width: 12px;
+    height: 12px;
+    border-left-width: 3px;
+    border-bottom-width: 3px;
+  }
+
+  .stunden-timer {
+    top: 10px;
+    right: 10px;
+    min-width: 122px;
+    padding: 8px 10px;
+  }
+
+  .stunden-timer span {
+    font-size: 0.66rem;
+  }
+
+  .stunden-timer strong {
+    font-size: 0.98rem;
+  }
+
   .ansicht {
     gap: 46px;
     padding: 28px 18px;
