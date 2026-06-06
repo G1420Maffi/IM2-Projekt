@@ -3,6 +3,8 @@ const API_ADRESSE =
 const API_DATENSATZ_GRENZE = 20;
 const ERSATZ_ECHTER_WERT = 95;
 const MAXIMALE_SPIELER = 5;
+const ENTHUELLUNG_DAUER = 2200;
+const REDUZIERTE_ENTHUELLUNG_DAUER = 80;
 
 const LOTTIE_PFADE = {
   trend: "assets/lottie/TREND.json?v=4",
@@ -38,6 +40,7 @@ const schaetzElemente = {
 
 const ergebnisElemente = {
   echterWert: document.getElementById("echterWert"),
+  schaetzungsListe: document.getElementById("schaetzungsListe"),
   rangliste: document.getElementById("rangliste")
 };
 
@@ -199,24 +202,110 @@ async function ergebnisAufdecken() {
     const daten = await antwort.json();
     const echterWert = holeNeuestenGueltigenEchtenWert(daten.results ?? []);
 
-    ergebnisAnzeigen(echterWert ?? ERSATZ_ECHTER_WERT);
+    starteErgebnisEnthuellung(echterWert ?? ERSATZ_ECHTER_WERT);
   } catch (fehler) {
-    console.error(fehler);
-    ergebnisAnzeigen(ERSATZ_ECHTER_WERT);
+    console.warn(fehler);
+    starteErgebnisEnthuellung(ERSATZ_ECHTER_WERT);
   }
 }
 
-function ergebnisAnzeigen(echterWert) {
-  const rangfolge = spieler
+function easeOutCubic(fortschritt) {
+  return 1 - Math.pow(1 - fortschritt, 3);
+}
+
+function bewegungReduziertGewuenscht() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function berechneRangfolge(wert) {
+  return spieler
     .map((einzelnerSpieler) => ({
       ...einzelnerSpieler,
-      abweichung: Math.abs(einzelnerSpieler.schaetzung - echterWert)
+      abweichung: Math.abs(einzelnerSpieler.schaetzung - wert)
     }))
     .sort((a, b) => a.abweichung - b.abweichung);
+}
+
+function bereiteErgebnisAnsichtVor() {
+  ergebnisElemente.echterWert.textContent = "???";
+  ergebnisElemente.schaetzungsListe.innerHTML = "";
+  ergebnisElemente.rangliste.innerHTML = "";
+
+  knoepfe.zuruecksetzen.disabled = true;
+  knoepfe.zuruecksetzen.classList.remove("sichtbar");
+
+  spieler.forEach((einzelnerSpieler) => {
+    const karte = document.createElement("div");
+    const name = document.createElement("strong");
+    const schaetzung = document.createElement("span");
+    const abweichung = document.createElement("span");
+
+    karte.className = "schaetzungs-karte";
+    karte.dataset.spielerName = einzelnerSpieler.name;
+
+    name.textContent = einzelnerSpieler.name;
+    schaetzung.textContent = einzelnerSpieler.schaetzung;
+    abweichung.textContent = "Abweichung: ?";
+
+    karte.append(name, schaetzung, abweichung);
+    ergebnisElemente.schaetzungsListe.appendChild(karte);
+  });
+
+  zeigeNur(ansichten.ergebnis);
+}
+
+function aktualisiereLiveFuehrung(aktuellerWert) {
+  const rangfolge = berechneRangfolge(aktuellerWert);
+  const fuehrenderSpieler = rangfolge[0];
+
+  ergebnisElemente.schaetzungsListe.querySelectorAll(".schaetzungs-karte").forEach((karte) => {
+    const kartenName = karte.dataset.spielerName;
+    const spielerDaten = rangfolge.find((einzelnerSpieler) => einzelnerSpieler.name === kartenName);
+    const abweichungText = karte.querySelector("span:last-child");
+
+    karte.classList.toggle("liegt-vorne", spielerDaten?.name === fuehrenderSpieler?.name);
+
+    if (abweichungText && spielerDaten) {
+      abweichungText.textContent = "Abweichung: " + spielerDaten.abweichung;
+    }
+  });
+}
+
+function starteErgebnisEnthuellung(echterWert) {
+  const dauer = bewegungReduziertGewuenscht()
+    ? REDUZIERTE_ENTHUELLUNG_DAUER
+    : ENTHUELLUNG_DAUER;
+  const startZeit = performance.now();
+
+  bereiteErgebnisAnsichtVor();
+
+  function animiere(zeitpunkt) {
+    const roherFortschritt = Math.min((zeitpunkt - startZeit) / dauer, 1);
+    const fortschritt = easeOutCubic(roherFortschritt);
+    const aktuellerWert = Math.round(echterWert * fortschritt);
+
+    ergebnisElemente.echterWert.textContent = aktuellerWert;
+    aktualisiereLiveFuehrung(aktuellerWert);
+
+    if (roherFortschritt < 1) {
+      requestAnimationFrame(animiere);
+      return;
+    }
+
+    ergebnisFinalAnzeigen(echterWert);
+  }
+
+  requestAnimationFrame(animiere);
+}
+
+function ergebnisFinalAnzeigen(echterWert) {
+  const rangfolge = berechneRangfolge(echterWert);
 
   ergebnisElemente.echterWert.textContent = echterWert;
+  aktualisiereLiveFuehrung(echterWert);
   ranglisteAnzeigen(rangfolge);
-  zeigeNur(ansichten.ergebnis);
+  knoepfe.zuruecksetzen.disabled = false;
+  knoepfe.zuruecksetzen.classList.add("sichtbar");
 }
 
 function ranglisteAnzeigen(rangfolge) {

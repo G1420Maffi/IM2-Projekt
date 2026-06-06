@@ -307,6 +307,8 @@ p {
 
 .fragekasten,
 .echter-wert-kasten,
+.ergebnis-abschnitt,
+.schaetzungs-liste,
 .rangliste,
 .schieberegler-wert,
 .schaetz-schieberegler {
@@ -404,9 +406,61 @@ p {
   font-weight: 700;
 }
 
+.ergebnis-abschnitt {
+  display: grid;
+  gap: 12px;
+}
+
+.schaetzungs-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 12px;
+}
+
+.schaetzungs-karte {
+  min-height: 118px;
+  padding: 14px 12px;
+  border: 2px solid rgba(244, 247, 241, 0.16);
+  border-radius: 8px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  background: rgba(244, 247, 241, 0.13);
+  color: #f4f7f1;
+  text-align: center;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.schaetzungs-karte strong {
+  overflow-wrap: anywhere;
+  font-size: 0.98rem;
+  line-height: 1.12;
+}
+
+.schaetzungs-karte span:first-of-type {
+  font-size: clamp(1.75rem, 4vw, 2.7rem);
+  line-height: 0.95;
+  font-weight: 900;
+}
+
+.schaetzungs-karte span:last-child {
+  min-height: 18px;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.schaetzungs-karte.liegt-vorne {
+  border-color: #f7cf42;
+  background: #f7cf42;
+  color: #15170e;
+  transform: translateY(-3px);
+}
+
 .rangliste {
   display: grid;
   gap: 12px;
+  min-height: 68px;
 }
 
 .ranglisten-eintrag {
@@ -455,6 +509,18 @@ p {
   text-align: right;
 }
 
+.zuruecksetzen-knopf {
+  opacity: 0.28;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.zuruecksetzen-knopf.sichtbar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 @media (max-width: 760px) {
   .ansicht {
     gap: 46px;
@@ -463,6 +529,34 @@ p {
 
   .start-knopf {
     min-height: 190px;
+  }
+
+  .schaetzungs-liste {
+    grid-template-columns: 1fr;
+  }
+
+  .schaetzungs-karte {
+    min-height: 84px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    text-align: left;
+  }
+
+  .schaetzungs-karte span:first-of-type {
+    grid-row: span 2;
+  }
+
+  .schaetzungs-karte span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .ranglisten-eintrag {
+    grid-template-columns: auto 1fr;
+  }
+
+  .rang-abweichung {
+    grid-column: 2;
+    text-align: left;
   }
 }
 
@@ -500,6 +594,12 @@ p {
     padding: 16px 18px;
   }
 
+  .schaetzungs-karte {
+    min-height: 76px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
   .ranglisten-eintrag {
     min-height: 56px;
     padding-top: 8px;
@@ -515,5 +615,9 @@ p {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
+  }
+
+  .schaetzungs-karte.liegt-vorne {
+    transform: none;
   }
 }

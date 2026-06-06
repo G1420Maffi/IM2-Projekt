@@ -63,14 +63,21 @@
         <h2>Ergebnis</h2>
 
         <div class="echter-wert-kasten">
-          <strong id="echterWert">0</strong>
+          <strong id="echterWert">???</strong>
           <span>Passanten</span>
         </div>
 
-        <h3>Rangliste</h3>
-        <div id="rangliste" class="rangliste"></div>
+        <section class="ergebnis-abschnitt" aria-labelledby="schaetzungenTitel">
+          <h3 id="schaetzungenTitel">Eure Schätzungen</h3>
+          <div id="schaetzungsListe" class="schaetzungs-liste"></div>
+        </section>
 
-        <button id="zuruecksetzenKnopf" class="text-knopf" type="button">Nochmal spielen</button>
+        <section class="ergebnis-abschnitt" aria-labelledby="ranglisteTitel">
+          <h3 id="ranglisteTitel">Finale Rangliste</h3>
+          <div id="rangliste" class="rangliste"></div>
+        </section>
+
+        <button id="zuruecksetzenKnopf" class="text-knopf zuruecksetzen-knopf" type="button" disabled>Nochmal spielen</button>
       </div>
     </section>
   </main>
